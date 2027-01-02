@@ -1,66 +1,54 @@
 #include <cctype>
-class Solution {
-private:
-    void removespace(string &s){
-        int i= 0;
-        while(i<s.length()){
-            if(s[i]== ' '){
-                i++;
-            }else{
-                break;
-            }
-        }
-        s.erase(0,i);
-    }
-    int fun(char ch){
-        return ch -'0';
-    }
+#include <climits>
+#include <string>
+using namespace std;
 
+class Solution {
 public:
     int myAtoi(string s) {
-        removespace(s);
+        int i = 0;
+        int n = s.size();
+
+        // Starting spaces skip karo
+        while (i < n && s[i] == ' ') {
+            i++;
+        }
+
+        if (i == n) {
+            return 0;
+        }
+
+        // Sign check karo
+        int sign = 1;
+        if (s[i] == '+' || s[i] == '-') {
+            if (s[i] == '-') {
+                sign = -1;
+            }
+            i++;
+        }
+
         int ans = 0;
-        if(s[0] == '+'){
-            for(int i=1;i<s.length();i++){
-                if(isdigit(s[i])){
-                  if (ans > 214748364 ||
-                    (ans == 214748364 && fun(s[i]) > 7))  {
-                        return 2147483647;
-                    }
-                    ans=ans*10+fun(s[i]);
-                }else{
-                    break;
+
+        // Jab tak digits milte hain, number banao
+        while (i < n && isdigit(static_cast<unsigned char>(s[i]))) {
+            int digit = s[i] - '0';
+
+            if (sign == 1) {
+                if (ans > INT_MAX / 10 ||
+                    (ans == INT_MAX / 10 && digit > 7)) {
+                    return INT_MAX;
+                }
+            } else {
+                if (ans < INT_MIN / 10 ||
+                    (ans == INT_MIN / 10 && digit > 8)) {
+                    return INT_MIN;
                 }
             }
+
+            ans = ans * 10 + sign * digit;
+            i++;
         }
-        else if (s[0] == '-'){
-            for(int i=1;i<s.length();i++){
-                if(isdigit(s[i])){
-                 if (ans < -214748364 ||
-                    (ans == -214748364 && fun(s[i]) > 8)){
-                        return -2147483648;
-                    }
-                    ans=ans*10-fun(s[i]);
-                }else{
-                    break;
-                }
-            }
-        }
-        else if(isdigit(s[0])){
-            for(int i=0;i<s.length();i++){
-                if(isdigit(s[i])){
-                    if (ans > 214748364 ||
-                    (ans == 214748364 && fun(s[i]) > 7)){
-                        return 2147483647;
-                    }
-                        ans=ans*10+fun(s[i]);
-                }else{
-                    break;
-                }
-            }
-        }else{
-            return ans;
-        }
+
         return ans;
     }
 };
